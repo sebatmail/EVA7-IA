@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación Sumativa - Proyecto IA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --accent: #8b5cf6;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --card-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        /* Bloquear el scroll y ajustar al 100% de la pantalla */
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.15) 0px, transparent 50%);
+            color: var(--text-main);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden; /* Sin scroll */
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 1600px;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        header {
+            text-align: center;
+            animation: fadeInDown 0.8s ease-out;
+            flex-shrink: 0;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #60a5fa, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            font-size: 1rem;
+            color: var(--text-muted);
+            font-weight: 300;
+        }
+
+        /* Layout Principal: 2 columnas */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* Mitad y mitad */
+            gap: 20px;
+            flex-grow: 1;
+            min-height: 0; /* Importante para que el grid no se desborde */
+            animation: fadeInUp 0.8s ease-out 0.2s backwards;
+        }
+
+        /* Glassmorphism general */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+        }
+
+        .card h2 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #e2e8f0;
+            flex-shrink: 0;
+        }
+
+        .card h2::before {
+            content: '';
+            display: inline-block;
+            width: 3px;
+            height: 18px;
+            background: linear-gradient(to bottom, var(--primary), var(--accent));
+            border-radius: 4px;
+        }
+
+        /* Columna Izquierda: Informe PDF */
+        .pdf-card {
+            border-top: 3px solid var(--primary);
+        }
+        
+        .pdf-viewer-container {
+            flex-grow: 1; /* Toma todo el espacio disponible */
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 15px;
+            background: rgba(0,0,0,0.2);
+        }
+
+        /* Columna Derecha */
+        .right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .videos-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            flex-grow: 1;
+        }
+
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%; /* 16:9 */
+            height: 0;
+            overflow: hidden;
+            border-radius: 8px;
+            background: #000;
+        }
+
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        .video-placeholder {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            background: rgba(0,0,0,0.6);
+            color: #fff;
+            text-align: center;
+            padding: 10px;
+            font-size: 0.9rem;
+            border: 1px dashed rgba(255,255,255,0.3);
+            border-radius: 8px;
+        }
+
+        /* Laboratorio Card */
+        .lab-card {
+            border-top: 3px solid #10b981;
+            flex-shrink: 0; /* Para que no se encoja mucho */
+        }
+
+        .lab-card p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        /* Botones */
+        .download-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 20px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            text-decoration: none;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>Evaluación Sumativa - Modelo IA</h1>
+            <p>Detección de Tráfico DDoS mediante Machine Learning (Random Forest)</p>
+            <a href="https://github.com/sebatmail/EVA7-IA" target="_blank" style="display: inline-flex; align-items: center; gap: 8px; margin-top: 15px; color: #e2e8f0; text-decoration: none; font-size: 0.95rem; padding: 8px 16px; border: 1px solid var(--card-border); border-radius: 50px; background: rgba(255,255,255,0.05); transition: all 0.3s ease;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                Ver Repositorio Oficial en GitHub
+            </a>
+        </header>
+
+        <!-- DASHBOARD (100% Pantalla) -->
+        <div class="dashboard">
+            
+            <!-- IZQUIERDA: INFORME -->
+            <div class="card pdf-card">
+                <h2>📄 Informe Final del Proyecto</h2>
+                
+                <!-- Visor PDF dinámico -->
+                <div class="pdf-viewer-container">
+                    <object data="informe.pdf" type="application/pdf" width="100%" height="100%">
+                        <div style="padding: 20px; text-align: center; color: var(--text-muted); display: flex; flex-direction: column; justify-content: center; height: 100%;">
+                            <p>⚠️ <b>Para que el visor funcione:</b></p>
+                            <p>Abre el Word y guárdalo como <b>informe.pdf</b> en esta carpeta.</p>
+                        </div>
+                    </object>
+                </div>
+
+                <a href="Informe_IA_Evaluacion_Sumativa_Final.docx" class="download-btn" download="Informe_IA_Evaluacion_Sumativa_Final.docx">
+                    <span>Descargar Informe Original (.docx)</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                </a>
+            </div>
+
+            <!-- DERECHA: VIDEOS Y LAB -->
+            <div class="right-column">
+                
+                <!-- 2. MÓDULO DE VIDEOS (Más pequeños) -->
+        <section class="video-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px;">
+            <!-- Sebastian's Video -->
+            <div class="card">
+                <h2 style="font-size: 1.4rem;">Presentación de Sebastián</h2>
+                <div class="video-wrapper">
+                    <iframe id="iframe-seb" src="" title="YouTube video player" allowfullscreen></iframe>
+                    <div id="placeholder-seb" class="video-placeholder">
+                        <p>🎥 <b>Configurar Video</b></p>
+                        <input type="text" id="input-seb" placeholder="Pega el link de YouTube aquí..." style="margin-top: 10px; padding: 8px; width: 80%; border-radius: 4px; border: none; outline: none; color: black;">
+                        <button onclick="setVideo('seb')" style="margin-top: 10px; padding: 6px 15px; background: var(--primary); border: none; border-radius: 4px; color: white; cursor: pointer; font-weight: bold;">Cargar Video</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Laura's Video -->
+            <div class="card">
+                <h2 style="font-size: 1.4rem;">Presentación de Laura</h2>
+                <div class="video-wrapper">
+                    <iframe id="iframe-lau" src="" title="YouTube video player" allowfullscreen></iframe>
+                    <div id="placeholder-lau" class="video-placeholder">
+                        <p>🎥 <b>Configurar Video</b></p>
+                        <input type="text" id="input-lau" placeholder="Pega el link de YouTube aquí..." style="margin-top: 10px; padding: 8px; width: 80%; border-radius: 4px; border: none; outline: none; color: black;">
+                        <button onclick="setVideo('lau')" style="margin-top: 10px; padding: 6px 15px; background: var(--primary); border: none; border-radius: 4px; color: white; cursor: pointer; font-weight: bold;">Cargar Video</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Script para manejar los videos -->
+        <script>
+            function setVideo(person) {
+                let input = document.getElementById('input-' + person).value;
+                if(input.includes('youtube.com') || input.includes('youtu.be')) {
+                    // Extraer el ID del video
+                    let videoId = '';
+                    if(input.includes('v=')) {
+                        videoId = input.split('v=')[1].split('&')[0];
+                    } else if (input.includes('youtu.be/')) {
+                        videoId = input.split('youtu.be/')[1].split('?')[0];
+                    } else if (input.includes('embed/')) {
+                        videoId = input.split('embed/')[1].split('?')[0];
+                    }
+                    
+                    if(videoId) {
+                        document.getElementById('iframe-' + person).src = 'https://www.youtube.com/embed/' + videoId;
+                        document.getElementById('placeholder-' + person).style.display = 'none';
+                        // Guardar en la memoria local del navegador
+                        localStorage.setItem('video_' + person, videoId);
+                        alert("¡Video cargado con éxito! Nota: Para que el profesor lo vea, asegúrate de guardar este enlace en el archivo HTML final en tu cPanel.");
+                    } else {
+                        alert("Link no válido. Pega un enlace de YouTube.");
+                    }
+                } else {
+                    alert("Por favor pega un enlace de YouTube válido.");
+                }
+            }
+
+            // Cargar videos guardados previamente
+            window.onload = function() {
+                let savedSeb = localStorage.getItem('video_seb');
+                if(savedSeb) {
+                    document.getElementById('iframe-seb').src = 'https://www.youtube.com/embed/' + savedSeb;
+                    document.getElementById('placeholder-seb').style.display = 'none';
+                }
+                let savedLau = localStorage.getItem('video_lau');
+                if(savedLau) {
+                    document.getElementById('iframe-lau').src = 'https://www.youtube.com/embed/' + savedLau;
+                    document.getElementById('placeholder-lau').style.display = 'none';
+                }
+            }
+        </script>
+
+                <!-- Laboratorio Python -->
+                <div class="card lab-card">
+                    <h2>💻 Laboratorio de Python (Jupyter)</h2>
+                    <p>Explora el código fuente interactivo de nuestro proyecto. Aquí puedes ver el notebook de Jupyter completo exportado a HTML, incluyendo la limpieza de datos, SMOTE y entrenamiento.</p>
+                    <a href="Laboratorio_Python.html" class="download-btn" target="_blank" style="background: linear-gradient(135deg, #10b981, #059669);">
+                        <span>Abrir Código Interactivo</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                            <polyline points="15 3 21 3 21 9"></polyline>
+                            <line x1="10" y1="14" x2="21" y2="3"></line>
+                        </svg>
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</body>
+</html>
